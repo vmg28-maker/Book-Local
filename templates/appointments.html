@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    {% if owner_view %}All appointments{% else %}My appointments{% endif %}
+  </h1>
+  {% if not owner_view and not create_mode %}
+    <a href="{{ url_for('appointments_new') }}" class="btn btn-primary btn-sm">Book appointment</a>
+  {% endif %}
+</div>
+
+{% if create_mode %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Book an appointment</h2>
+
+      {% if business %}
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="ratio ratio-4x3 rounded overflow-hidden">
+              {% if business.logo_url %}
+                <img src="{{ business.logo_url }}" alt="{{ business.name }}" style="object-fit: contain; width: 100%; height: 100%; background: #f8f9fa;">
+              {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center text-white">
+                  <span>No logo</span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-8">
+            <h3 class="h5 mb-1">{{ business.name }}</h3>
+            {% if business.address %}
+              <div class="text-muted mb-2">{{ business.address }}</div>
+            {% endif %}
+            {% if business.description %}
+              <p class="mb-0">{{ business.description }}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if selected_service %}
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <div class="ratio ratio-4x3 rounded overflow-hidden">
+              {% if selected_service.image_file %}
+                <img src="{{ url_for('static', filename=selected_service.image_file) }}" alt="{{ selected_service.name }}" style="object-fit: cover; width: 100%; height: 100%;">
+              {% elif selected_service.image_url %}
+                <img src="{{ selected_service.image_url }}" alt="{{ selected_service.name }}" style="object-fit: cover; width: 100%; height: 100%;">
+              {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center text-white">
+                  <span>No photo</span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-8">
+            <h3 class="h5 mb-1">{{ selected_service.name }}</h3>
+            {% if business and business.address %}
+              <div class="text-muted mb-2">
+                <i class="bi bi-geo-alt"></i> {{ business.address }}
+              </div>
+            {% elif selected_service.address %}
+              <div class="text-muted mb-2">
+                <i class="bi bi-geo-alt"></i> {{ selected_service.address }}
+              </div>
+            {% endif %}
+            {% if selected_service.description %}
+              <p class="mb-1">{{ selected_service.description }}</p>
+            {% endif %}
+            <div class="small text-muted">
+              ${{ '%.2f'|format(selected_service.price) }} · {{ selected_service.duration }} min
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('appointments_new') }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="service_id" class="form-label">Service</label>
+            <select class="form-select" id="service_id" name="service_id" required>
+              {% for svc in services %}
+                <option value="{{ svc.id }}" {% if preselected_service_id and preselected_service_id|int == svc.id %}selected{% endif %}>
+                  {{ svc.name }} - ${{ '%.2f'|format(svc.price) }} ({{ svc.duration }} min)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" class="form-control" id="date" name="date" required>
+          </div>
+          <div class="col-md-6">
+            <label for="time_slot" class="form-label">Time</label>
+            <select class="form-select" id="time_slot" name="time_slot" required>
+              <option value="" disabled selected>Select a time</option>
+              {% for slot in time_slots %}
+                <option value="{{ slot }}">{{ slot }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Slots are generated from the selected service's working hours and interval.</div>
+          </div>
+          <div class="col-12">
+            <label for="notes" class="form-label">Extra notes / special requests</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Optional: add any special requests, preferences, or details you want the business to know."></textarea>
+          </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end gap-2">
+          <a href="{{ url_for('customer_appointments') }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Book appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Service</th>
+            {% if owner_view %}
+              <th>Customer</th>
+            {% endif %}
+            <th>Date &amp; Time</th>
+            <th>Notes</th>
+            <th>Status</th>
+            <th style="width: 160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.service.name }}</td>
+              {% if owner_view %}
+                <td>{{ appt.customer.name }} ({{ appt.customer.email }})</td>
+              {% endif %}
+              <td>{{ appt.date_time.strftime('%Y-%m-%d') }} {{ appt.time_slot }}</td>
+              <td>
+                {% if appt.notes %}
+                  <span class="small">{{ appt.notes }}</span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td>{{ appt.status }}</td>
+              <td>
+                {% if owner_view %}
+                  <form class="d-flex gap-2" method="post" action="{{ url_for('owner_appointments_update_status', appointment_id=appt.id) }}">
+                    <select name="status" class="form-select form-select-sm">
+                      {% for st in ['Pending','Confirmed','Completed','Cancelled'] %}
+                        <option value="{{ st }}" {% if appt.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                  </form>
+                {% else %}
+                  {% if appt.status != 'Cancelled' %}
+                    <form method="post" action="{{ url_for('appointments_cancel', appointment_id=appt.id) }}" onsubmit="return confirm('Cancel this appointment?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                    </form>
+                  {% else %}
+                    <span class="text-muted small">No actions</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="{% if owner_view %}5{% else %}4{% endif %}" class="text-center text-muted">
+                No appointments yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ business.name }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="card shadow-sm mb-4">
+    <div class="card-body text-center py-4">
+      {% if business.logo_url %}
+        <img src="{{ business.logo_url }}" class="img-fluid mb-3" alt="{{ business.name }}" style="max-height: 150px; object-fit: contain;">
+      {% else %}
+        <div class="bg-secondary rounded d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px;">
+          <span class="text-white">No logo</span>
+        </div>
+      {% endif %}
+      <h1 class="h3 mb-2">{{ business.name }}</h1>
+      {% if business.description %}
+        <p class="text-muted mb-3">{{ business.description }}</p>
+      {% endif %}
+      <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3 mb-3">
+        {% if business.address %}
+          <div>
+            <a href="https://www.google.com/maps/search/?api=1&query={{ (business.address + ' ' + (business.zip_code or ''))|replace(' ', '+') }}" target="_blank" class="text-decoration-none">
+              <i class="bi bi-geo-alt"></i> {{ business.address }}{% if business.zip_code %} {{ business.zip_code }}{% endif %}
+            </a>
+          </div>
+        {% endif %}
+        {% if business.phone %}
+          <div>
+            <a href="tel:{{ business.phone }}" class="text-decoration-none">
+              <i class="bi bi-telephone"></i> {{ business.phone }}
+            </a>
+          </div>
+        {% endif %}
+        {% if business.open_time and business.close_time %}
+          <div class="text-muted">
+            <i class="bi bi-clock"></i> Hours: {{ business.open_time }} – {{ business.close_time }}
+          </div>
+        {% endif %}
+      </div>
+      {% if business.address %}
+        <a href="https://www.google.com/maps/search/?api=1&query={{ (business.address + ' ' + (business.zip_code or ''))|replace(' ', '+') }}" target="_blank" class="btn btn-primary">
+          <i class="bi bi-geo-alt"></i> Open in Maps
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-5">
+  <h2 class="h4 mb-3">Available Services</h2>
+
+<h2 class="h4 mb-3">Available Services</h2>
+
+{% if services %}
+  <div class="row g-4">
+    {% for service in services %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+          {% if service.image_file %}
+            <img src="{{ url_for('static', filename=service.image_file) }}" class="card-img-top" alt="{{ service.name }}" style="height: 200px; object-fit: cover;">
+          {% elif service.image_url %}
+            <img src="{{ service.image_url }}" class="card-img-top" alt="{{ service.name }}" style="height: 200px; object-fit: cover;">
+          {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+              <span class="text-white">No photo</span>
+            </div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ service.name }}</h5>
+            {% if service.category %}
+              <span class="badge bg-primary mb-2">{{ service.category }}</span>
+            {% endif %}
+            <p class="card-text mb-2">
+              <strong class="text-primary">${{ '%.2f'|format(service.price) }}</strong>
+              <span class="text-muted"> · {{ service.duration }} min</span>
+            </p>
+            {% if service.description %}
+              <p class="card-text text-muted small flex-grow-1">{{ service.description[:100] }}{% if service.description|length > 100 %}...{% endif %}</p>
+            {% endif %}
+            <a href="{{ url_for('appointments_new', service_id=service.id) }}" class="btn btn-primary mt-auto">Book this service</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    <p class="mb-0">No services available for this business yet.</p>
+  </div>
+{% endif %}
+</div>
+{% endblock %}
+

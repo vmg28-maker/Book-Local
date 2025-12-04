@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Services</h1>
+  {% if owner_view %}
+    <a href="{{ url_for('owner_services_new') }}" class="btn btn-primary btn-sm">Add service type</a>
+  {% endif %}
+</div>
+
+{% if owner_view and (create_mode or edit_mode) %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-3">
+        {% if edit_mode %}Edit service type{% else %}New service type{% endif %}
+      </h2>
+      <form method="post" action="{% if edit_mode %}{{ url_for('owner_services_edit', service_id=service.id) }}{% else %}{{ url_for('owner_services_new') }}{% endif %}" enctype="multipart/form-data">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label">Name</label>
+            <input type="text" class="form-control" id="name" name="name" value="{{ service.name if edit_mode }}" required>
+          </div>
+          <div class="col-md-3">
+            <label for="price" class="form-label">Price</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ service.price if edit_mode }}" required>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="duration" class="form-label">Duration (minutes)</label>
+            <input type="number" min="1" class="form-control" id="duration" name="duration" value="{{ service.duration if edit_mode }}" required>
+          </div>
+          <div class="col-md-4">
+            <label for="category" class="form-label">Category / label</label>
+            <input type="text" class="form-control" id="category" name="category" value="{{ service.category if edit_mode }}" placeholder="e.g. Haircut, Coloring">
+          </div>
+          <div class="col-md-2">
+            <label for="opening_time" class="form-label">Opening time</label>
+            <input type="time" class="form-control" id="opening_time" name="opening_time" value="{{ service.opening_time if edit_mode }}">
+          </div>
+          <div class="col-md-2">
+            <label for="closing_time" class="form-label">Closing time</label>
+            <input type="time" class="form-control" id="closing_time" name="closing_time" value="{{ service.closing_time if edit_mode }}">
+          </div>
+          <div class="col-md-2">
+            <label for="slot_interval" class="form-label">Slot interval (min)</label>
+            <input type="number" min="5" step="5" class="form-control" id="slot_interval" name="slot_interval" value="{{ service.slot_interval if edit_mode }}">
+          </div>
+          <div class="col-md-6">
+            <label for="image_url" class="form-label">Image URL (optional)</label>
+            <input type="url" class="form-control" id="image_url" name="image_url" value="{{ service.image_url if edit_mode }}">
+            <div class="form-text">Link to a photo representing this service.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="image_file" class="form-label">Upload image (optional)</label>
+            <input type="file" class="form-control" id="image_file" name="image_file" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp">
+            <div class="form-text">Upload an image file (JPG, PNG, GIF, WebP). If both URL and file are provided, file takes priority.</div>
+            {% if edit_mode and service.image_file %}
+              <div class="mt-2">
+                <small class="text-muted">Current file: {{ service.image_file }}</small>
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="address" class="form-label">Address</label>
+            <input type="text" class="form-control" id="address" name="address" value="{{ service.address if edit_mode }}">
+          </div>
+          <div class="col-12">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3">{{ service.description if edit_mode }}</textarea>
+          </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end gap-2">
+          <a href="{{ url_for('owner_services') }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            {% if edit_mode %}Save changes{% else %}Create service type{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Details</th>
+            {% if owner_view %}
+              <th style="width: 150px;">Actions</th>
+            {% else %}
+              <th style="width: 140px;">Book</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for svc in services %}
+            <tr>
+              <td style="width: 260px;">
+                <div class="d-flex align-items-center gap-3">
+                  {% if svc.image_file %}
+                    <img src="{{ url_for('static', filename=svc.image_file) }}" alt="{{ svc.name }}" class="rounded" style="width: 64px; height: 64px; object-fit: cover;">
+                  {% elif svc.image_url %}
+                    <img src="{{ svc.image_url }}" alt="{{ svc.name }}" class="rounded" style="width: 64px; height: 64px; object-fit: cover;">
+                  {% else %}
+                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="width: 64px; height: 64px;">
+                      <span class="small">No photo</span>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <div class="fw-semibold">{{ svc.name }}</div>
+                    {% if svc.address %}
+                      <div class="text-muted small">{{ svc.address }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="mb-1">
+                  <span class="fw-semibold">${{ '%.2f'|format(svc.price) }}</span>
+                  <span class="text-muted"> · {{ svc.duration }} min</span>
+                </div>
+                {% if svc.category %}
+                  <div class="badge bg-light text-dark border mb-1">{{ svc.category }}</div>
+                {% endif %}
+                {% if svc.description %}
+                  <div class="text-muted small" style="max-width: 420px;">{{ svc.description }}</div>
+                {% endif %}
+                {% if svc.opening_time and svc.closing_time %}
+                  <div class="text-muted small mt-1">
+                    Hours: {{ svc.opening_time }} – {{ svc.closing_time }}
+                    {% if svc.slot_interval %} · every {{ svc.slot_interval }} min{% endif %}
+                  </div>
+                {% endif %}
+              </td>
+              {% if owner_view %}
+                <td>
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('owner_services_edit', service_id=svc.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="{{ url_for('owner_services_delete', service_id=svc.id) }}" onsubmit="return confirm('Delete this service?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              {% else %}
+                <td>
+                  <a href="{{ url_for('appointments_new') }}?service_id={{ svc.id }}" class="btn btn-sm btn-primary">Book</a>
+                </td>
+              {% endif %}
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="{% if owner_view %}4{% else %}3{% endif %}" class="text-center text-muted">
+                No services available yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

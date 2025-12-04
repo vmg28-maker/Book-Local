@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Dashboard</h1>
+
+{% if role == 'owner' %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Services</h5>
+          <p class="display-6">{{ total_services }}</p>
+          <a href="{{ url_for('owner_services') }}" class="btn btn-outline-primary btn-sm">Manage services</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Appointments</h5>
+          <p class="display-6">{{ total_appointments }}</p>
+          <a href="{{ url_for('owner_appointments') }}" class="btn btn-outline-primary btn-sm">View all</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4 mb-3">Upcoming appointments</h2>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Customer</th>
+          <th>Date &amp; Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in upcoming %}
+          <tr>
+            <td>{{ appt.service.name }}</td>
+            <td>{{ appt.customer.name }}</td>
+            <td>{{ appt.date_time.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ appt.status }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-muted">No upcoming appointments yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Book a service</h5>
+          <p class="card-text">Browse available services and book an appointment in a few clicks.</p>
+          <a href="{{ url_for('customer_services') }}" class="btn btn-primary">View services</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Your appointments</h5>
+          <p class="card-text">Review your upcoming and past appointments.</p>
+          <a href="{{ url_for('customer_appointments') }}" class="btn btn-outline-primary">View appointments</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4 mb-3">Next appointments</h2>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Date &amp; Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in my_appointments %}
+          <tr>
+            <td>{{ appt.service.name }}</td>
+            <td>{{ appt.date_time.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ appt.status }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="3" class="text-center text-muted">You don't have any appointments yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}
+
+
+

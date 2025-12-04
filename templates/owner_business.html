@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Business Settings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Business Settings</h1>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Edit Business Profile</h2>
+    <form method="post" action="{{ url_for('owner_business') }}">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label for="business_name" class="form-label">Business Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="business_name" name="business_name" value="{{ business.name if business }}" required>
+        </div>
+        <div class="col-md-12">
+          <label for="logo_url" class="form-label">Logo URL</label>
+          <input type="url" class="form-control" id="logo_url" name="logo_url" value="{{ business.logo_url if business }}" placeholder="https://example.com/logo.png">
+          <div class="form-text">Link to your business logo image.</div>
+        </div>
+        <div class="col-md-8">
+          <label for="business_address" class="form-label">Business Address</label>
+          <input type="text" class="form-control" id="business_address" name="business_address" value="{{ business.address if business }}" placeholder="123 Main St, City, State">
+        </div>
+        <div class="col-md-4">
+          <label for="zip_code" class="form-label">Zip Code</label>
+          <input type="text" class="form-control" id="zip_code" name="zip_code" value="{{ business.zip_code if business }}" placeholder="12345">
+        </div>
+        <div class="col-md-6">
+          <label for="phone" class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" name="phone" value="{{ business.phone if business }}" placeholder="(555) 123-4567">
+        </div>
+        <div class="col-md-3">
+          <label for="open_time" class="form-label">Opening Time</label>
+          <input type="time" class="form-control" id="open_time" name="open_time" value="{{ business.open_time if business }}" placeholder="09:00">
+        </div>
+        <div class="col-md-3">
+          <label for="close_time" class="form-label">Closing Time</label>
+          <input type="time" class="form-control" id="close_time" name="close_time" value="{{ business.close_time if business }}" placeholder="19:00">
+        </div>
+        <div class="col-12">
+          <label for="business_description" class="form-label">Business Description</label>
+          <textarea class="form-control" id="business_description" name="business_description" rows="5" placeholder="Tell customers about your business...">{{ business.description if business }}</textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Business Profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if business %}
+  <div class="card shadow-sm mt-4">
+    <div class="card-body">
+      <h3 class="h6 mb-3">Preview</h3>
+      <div class="row g-3">
+        <div class="col-md-4">
+          {% if business.logo_url %}
+            <img src="{{ business.logo_url }}" class="img-fluid rounded" alt="{{ business.name }}" style="max-height: 200px; object-fit: contain;">
+          {% else %}
+            <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="height: 200px;">
+              <span>No logo</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-md-8">
+          <h4 class="h5">{{ business.name }}</h4>
+          {% if business.description %}
+            <p class="text-muted">{{ business.description }}</p>
+          {% endif %}
+          {% if business.address %}
+            <p class="mb-1"><strong>Address:</strong> {{ business.address }}{% if business.zip_code %} {{ business.zip_code }}{% endif %}</p>
+          {% endif %}
+          {% if business.phone %}
+            <p class="mb-1"><strong>Phone:</strong> <a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>
+          {% endif %}
+          {% if business.open_time and business.close_time %}
+            <p class="mb-0"><strong>Hours:</strong> {{ business.open_time }} – {{ business.close_time }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
